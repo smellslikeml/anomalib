@@ -61,3 +61,38 @@ engine.train(model, datamodule)
 ```
 
 </details>
+
+<details>
+<summary>Using the OvCoast model for open-vocabulary anomaly segmentation</summary>
+
+[OV-COAST](https://arxiv.org/abs/2612.15289) adapts an open-vocabulary segmentation model (CAT-Seg/SAN
+family, CLIP backbone) for anomaly segmentation: a pixel-balanced log-sum-exp loss is applied only to
+the segmentation head while the CLIP backbone stays frozen, and the head is trained on unconstrained
+background/void data. At inference the target class vocabulary is swapped to segment anomalies
+zero-shot in new domains.
+
+```python
+# Import the necessary modules
+from anomalib.data import MVTecAD
+from anomalib.models import OvCoast
+from anomalib.engine import Engine
+
+# Load the dataset, model and engine.
+datamodule = MVTecAD()
+model = OvCoast()
+engine = Engine()
+
+# Adapt the segmentation head on background data.
+engine.train(model, datamodule)
+
+# Optionally swap the inference-time vocabulary to retarget the segmentation.
+model.model.set_vocabulary(
+    background_prompt="a photo of a plain background",
+    anomaly_prompts=("a photo of a scratched metal surface",),
+)
+```
+
+Set `OvCoast(pretrained=False)` to run with small randomly-initialized stand-in backbones (no
+checkpoint downloads; useful for CI and smoke tests).
+
+</details>
